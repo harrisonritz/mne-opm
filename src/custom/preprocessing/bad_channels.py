@@ -79,6 +79,9 @@ Optional (with conservative defaults):
         FFT length for the PSD metrics. Default: 2048.
     _bad_channel_lof_neighbors : int
         Number of neighbours for the LOF metric. Default: 20.
+    _bad_channel_n_jobs : int
+        Jobs for the notch and band-pass filters of the metric copy.
+        Default: -1 (all cores).
 
 Author: Harrison Ritz, 2025
 """
@@ -411,16 +414,17 @@ class BadChannelsAnalysis(BaseAnalysis):
             raise ValueError(
                 "No unannotated segment is long enough for bad-channel filtering"
             )
+        n_jobs = getattr(self.cfg, "_bad_channel_n_jobs", -1)
         filt = filt.notch_filter(
             _LINE_FREQS,
             method="spectrum_fit",
-            n_jobs=-1,
+            n_jobs=n_jobs,
             skip_by_annotation=("edge", "bad"),
         ).filter(
             l_freq=getattr(self.cfg, "_bad_channel_lfreq", _DEFAULT_PSD_FMIN),
             h_freq=getattr(self.cfg, "_bad_channel_hfreq", _DEFAULT_PSD_FMAX),
             method="iir",
-            n_jobs=-1,
+            n_jobs=n_jobs,
             skip_by_annotation=("edge", "bad"),
         )
 

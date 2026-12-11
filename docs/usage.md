@@ -180,6 +180,10 @@ Available steps: `bad_segments`, `bad_channels`,
 `manual_channel`, `apply_hfc`, `apply_amm`, `zca_filter`, `apply_zca`, `bad_epochs`,
 `bad_ICs`, `manual_ica`, `coreg`.
 
+To run the same steps on MNE objects in a script, without a config or BIDS
+derivatives, use the functions in `custom.preprocessing.inmemory` (see the
+[API reference](api/preprocessing.md)).
+
 ## Data layout
 
 Raw data and outputs must follow these conventions:

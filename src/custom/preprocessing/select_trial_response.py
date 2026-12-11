@@ -153,8 +153,9 @@ class SelectTrialResponseAnalysis(BaseAnalysis):
         Returns
         -------
         results : dict
-            Mapping of task name to ``{"raw": raw, "keep_onsets": ndarray}`` for
-            save_results().
+            Mapping of task name to ``{"raw": raw, "keep_onsets": ndarray,
+            "trial_has_response": ndarray of bool, "n_dropped": int}``;
+            save_results() uses the first two.
         """
         results: Dict[str, Any] = {}
 
@@ -199,7 +200,12 @@ class SelectTrialResponseAnalysis(BaseAnalysis):
             if drop_ann_idx:
                 raw = self._drop_annotations(raw, drop_ann_idx)
 
-            results[task] = {"raw": raw, "keep_onsets": keep_onsets}
+            results[task] = {
+                "raw": raw,
+                "keep_onsets": keep_onsets,
+                "trial_has_response": trial_has_response,
+                "n_dropped": n_dropped,
+            }
 
         return results
 

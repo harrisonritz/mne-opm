@@ -58,6 +58,9 @@ Optional:
                 Same, but for noise (empty-room) recordings.
             segment_len_sec : float
                 Segment window length in seconds.
+            significance_level : float, optional
+                GESD significance level of the per-channel outlier test.
+                Default: 0.05 (osl-ephys' default).
             amplitude : dict, optional
                 Keyword arguments for :func:`mne.preprocessing.annotate_amplitude`
                 (e.g. ``peak``, ``flat``, ``bad_percent``, ``min_duration``),
@@ -390,6 +393,7 @@ class BadSegmentsAnalysis(BaseAnalysis):
             detect_zeros=False,
             channel_wise=True,
             segment_len=segment_len,
+            significance_level=params.get("significance_level", 0.05),
             channel_threshold=threshold,
         )
 

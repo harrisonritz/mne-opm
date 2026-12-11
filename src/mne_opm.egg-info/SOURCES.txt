@@ -14,6 +14,7 @@ src/custom/run_beamformer.py
 src/custom/run_decoding.py
 src/custom/run_osl.py
 src/custom/transformers.py
+src/custom/trunk.py
 src/custom/osl/__init__.py
 src/custom/osl/_config.py
 src/custom/osl/_headless.py
@@ -33,7 +34,9 @@ src/custom/preprocessing/_base.py
 src/custom/preprocessing/_bids_utils.py
 src/custom/preprocessing/_config.py
 src/custom/preprocessing/_io.py
+src/custom/preprocessing/_spectral.py
 src/custom/preprocessing/annotate_breaks.py
+src/custom/preprocessing/apply_amm.py
 src/custom/preprocessing/apply_hfc.py
 src/custom/preprocessing/bad_ICs.py
 src/custom/preprocessing/bad_channels.py
@@ -68,6 +71,7 @@ src/mne_opm.egg-info/SOURCES.txt
 src/mne_opm.egg-info/dependency_links.txt
 src/mne_opm.egg-info/requires.txt
 src/mne_opm.egg-info/top_level.txt
+tests/test_amm.py
 tests/test_annotate_breaks.py
 tests/test_apply_hfc.py
 tests/test_auto_ica.py
@@ -108,7 +112,9 @@ tests/test_osl_validate.py
 tests/test_pca_gesd_direction.py
 tests/test_preprocessing_analyses.py
 tests/test_rank_check.py
+tests/test_run_preproc.py
 tests/test_select_trial_response.py
+tests/test_spectral.py
 tests/test_synthetic.py
 tests/test_trial_following_event.py
 tests/test_trial_metadata_reconcile.py

@@ -4,6 +4,14 @@ This subpackage contains individual analysis modules and shared utilities
 for preprocessing OPM-MEG data. Each analysis can be run independently
 via the CLI dispatcher in custom_preproc.py.
 
+In-Memory API
+-------------
+inmemory
+    The same algorithms as plain functions on MNE objects already in memory
+    (``annotate_breaks``, ``select_first_responses``, ``annotate_bad_segments``,
+    ``find_bad_channels``, ``apply_hfc``, ``apply_amm``, ``find_bad_ics``,
+    ``drop_bad_epochs``): explicit keyword arguments, no config, no BIDS paths.
+
 Available Analyses
 ------------------
 init_derivatives
@@ -57,6 +65,7 @@ from . import (
     manual_ica,
     ica_convergence,
     coreg,
+    inmemory,
 )
 
 # Import shared utilities
@@ -94,6 +103,7 @@ __all__ = [
     "manual_ica",
     "ica_convergence",
     "coreg",
+    "inmemory",
     # Shared utilities
     "BaseAnalysis",
     "SEGMENT_LEN_SEC",

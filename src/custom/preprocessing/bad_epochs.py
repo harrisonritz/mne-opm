@@ -23,6 +23,11 @@ Configuration Attributes
 Optional:
     _bad_epochs : bool
         Run the step (default True); ``_bad_epochs = False`` skips it.
+    _bad_epochs_significance_level : float
+        GESD significance level. Default: 0.05 (osl-ephys' default).
+    _bad_epochs_max_percentage : float
+        Largest fraction of epochs GESD may drop. Default: 0.1 (osl-ephys'
+        default).
 
 Required:
     ch_types : list
@@ -208,6 +213,10 @@ class BadEpochsAnalysis(BaseAnalysis):
         clean_epochs = osl_drop_bad_epochs(
             epochs,
             picks=self.cfg.ch_types[0],
+            significance_level=getattr(
+                self.cfg, "_bad_epochs_significance_level", 0.05
+            ),
+            max_percentage=getattr(self.cfg, "_bad_epochs_max_percentage", 0.1),
             ref_meg=None,
             metric="std",
         )

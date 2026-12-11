@@ -73,6 +73,17 @@ Optional:
         GESD candidate set. Default: True (historical behavior). False tests
         only remaining components; retained metric scores are still saved
         for every component.
+    _bad_ICs_alpha : float
+        Family-wise GESD significance level. Default: 0.05.
+    _bad_ICs_p_out : float
+        Maximum fraction of components GESD may flag per principal component.
+        Default: 0.5.
+    _bad_ICs_n_pcs : int | None
+        Number of principal components to test; ``None`` (default) keeps 99%
+        of the variance.
+    _bad_ICs_ref_random_state : int | None
+        Seed of the reference-sensor ICA behind the ``"reference"`` score.
+        Default: None (unseeded).
 
 Author: Harrison Ritz, 2025
 """
@@ -307,7 +318,12 @@ class BadICAnalysis(BaseAnalysis):
 
         # Unified PCA-whitened GESD across all scores.
         ica, gesd = self._run_unified_gesd(
-            ica, raw, score_specs, alpha=getattr(self.cfg, "_bad_ICs_alpha", 0.05)
+            ica,
+            raw,
+            score_specs,
+            alpha=getattr(self.cfg, "_bad_ICs_alpha", 0.05),
+            p_out=getattr(self.cfg, "_bad_ICs_p_out", 0.5),
+            n_pcs=getattr(self.cfg, "_bad_ICs_n_pcs", None),
         )
         self._gesd_result = gesd
 
@@ -691,7 +707,8 @@ class BadICAnalysis(BaseAnalysis):
         Fits an ICA on the reference sensors, adds the reference sources as
         channels to a *copy* of the raw (so the caller's raw is never mutated),
         and returns the ``find_bads_ref`` per-IC scores.  Returns ``None``
-        (logged) when no reference sensors exist or the fit fails.
+        (logged) when no reference sensors exist or the fit fails.  The fit is
+        seeded by ``cfg._bad_ICs_ref_random_state`` (default ``None``: unseeded).
         """
         try:
             work = raw.copy()
@@ -706,6 +723,7 @@ class BadICAnalysis(BaseAnalysis):
                 fit_params=dict(extended=True),
                 max_iter=256,
                 allow_ref_meg=True,
+                random_state=getattr(self.cfg, "_bad_ICs_ref_random_state", None),
             )
             ref_ica.fit(ref_raw, decim=2, reject_by_annotation=True, verbose="ERROR")
             ref_src = ref_ica.get_sources(ref_raw)
@@ -1165,6 +1183,35 @@ class BadICAnalysis(BaseAnalysis):
                 "No existing components TSV found; ICALabel attributions "
                 "will not be available."
             )
+
+        return self._components_table(ica, pipeline_icalabel)
+
+    def _components_table(
+        self,
+        ica: mne.preprocessing.ICA,
+        pipeline_icalabel: "list[str] | None" = None,
+    ) -> "pd.DataFrame":
+        """Build the per-component table from the unified GESD result.
+
+        The file-free part of :meth:`_build_components_tsv` (see there for the
+        columns): it reads only the state left by :meth:`_bad_ICs`.
+
+        Parameters
+        ----------
+        ica : mne.preprocessing.ICA
+            ICA with final exclude list.
+        pipeline_icalabel : list of str | None
+            ICALabel class per component for ``method_pipeline_icalabel``;
+            ``None`` fills the column with ``"n/a"``.
+
+        Returns
+        -------
+        df : pd.DataFrame
+            One row per component.
+        """
+        n_comps = ica.n_components_
+        if pipeline_icalabel is None:
+            pipeline_icalabel = ["n/a"] * n_comps
 
         # --- Build status_description from all labels ---
         status_descriptions = []
